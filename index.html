@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advocacia Automatizada - Transforme Frustração em Fidelização | Grupo Midas</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Automatize seu WhatsApp jurídico e transforme frustração em fidelização. Respostas instantâneas 24h, processos automatizados e mais tempo para advogar.">
+    <meta name="keywords" content="automação advocacia, whatsapp jurídico, chatbot advogado, automação escritório advocacia, atendimento automatizado">
+    <meta name="author" content="Grupo Midas">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://advocacia-automatizada.vercel.app/">
+    <meta property="og:title" content="Advocacia Automatizada - Transforme Frustração em Fidelização">
+    <meta property="og:description" content="Automatize seu WhatsApp jurídico e transforme frustração em fidelização. Respostas instantâneas 24h, processos automatizados e mais tempo para advogar.">
+    <meta property="og:image" content="https://advocacia-automatizada.vercel.app/og-image.jpg">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://advocacia-automatizada.vercel.app/">
+    <meta property="twitter:title" content="Advocacia Automatizada - Transforme Frustração em Fidelização">
+    <meta property="twitter:description" content="Automatize seu WhatsApp jurídico e transforme frustração em fidelização. Respostas instantâneas 24h, processos automatizados e mais tempo para advogar.">
+    <meta property="twitter:image" content="https://advocacia-automatizada.vercel.app/og-image.jpg">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FFD700',
+                        'primary-dark': '#E6C200',
+                        text: '#111111',
+                        background: '#FFFFFF'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .puzzle-piece {
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            user-select: none;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            border-color: #FFD700;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .puzzle-piece.selected {
+            transform: scale(1.1);
+            border-color: #FFD700;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+            z-index: 10;
+        }
+
+        .puzzle-piece.correct {
+            background: linear-gradient(135deg, #FFD700, #FFC107) !important;
+            transform: scale(1.05);
+            filter: brightness(1.1);
+            animation: correctPulse 0.6s ease-in-out;
+        }
+
+        .puzzle-piece.wrong {
+            animation: wrongShake 0.5s ease-in-out;
+            border-color: #ef4444;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1.05); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes pieceSwap {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1); }
+        }
+
+        .puzzle-piece.swapping {
+            animation: pieceSwap 0.4s ease-in-out;
+        }
+
+        .gradient-gold {
+            background: linear-gradient(135deg, #FFD700, #FFC107);
+        }
+
+        .shadow-gold {
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .floating-btn {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .dark .text-text { color: #e5e5e5; }
+        .dark .bg-background { background-color: #181818; }
+
+        /* Loading state styles */
+        .form-loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FFD700;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #FFD700;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E6C200;
+        }
+
+        .puzzle-instructions {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body class="bg-background text-text font-sans">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 bg-white dark:bg-gray-900 z-50 flex items-center justify-center">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4" style="width: 40px; height: 40px;"></div>
+            <p class="text-primary font-bold">Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Dark mode handler -->
+    <script>
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+    <!-- [1] Herói (cabeçalho de impacto) -->
+    <section class="min-h-screen flex items-center justify-center px-4 py-20 bg-background dark:bg-gray-900">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <h1 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">
+                📉 Está perdendo clientes por <span class="text-primary">falta de tempo?</span>
+            </h1>
+            <p class="text-xl md:text-2xl mb-12 text-gray-600 dark:text-gray-300 max-w-3xl mx-auto leading-relaxed">
+                Automatize seu WhatsApp e transforme frustração em fidelização. Respostas instantâneas, processos fluindo e você focado no que importa: <strong>advogar.</strong>
+            </p>
+            <button onclick="scrollToForm()" class="gradient-gold text-white text-xl font-bold px-12 py-6 rounded-full shadow-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300" aria-label="Solicitar atendimento automático">
+                ⚖️ Quero Meu Atendimento Automático
+            </button>
+        </div>
+    </section>
+
+    <!-- [2] As Dores Reais dos Advogados -->
+    <section class="py-20 px-4 bg-gray-50 dark:bg-gray-800">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Reconhece essas <span class="text-primary">situações?</span>
+            </h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 reveal">
+                    <div class="text-6xl mb-4" role="img" aria-label="Telefone celular">📱</div>
+                    <h3 class="text-xl font-bold mb-4">Cliente reclamando que ficou no vácuo?</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Mensagens não respondidas geram insatisfação e perda de credibilidade.</p>
+                </div>
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 reveal">
+                    <div class="text-6xl mb-4" role="img" aria-label="Relógio">⏰</div>
+                    <h3 class="text-xl font-bold mb-4">Perde prazos porque estava respondendo no WhatsApp?</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Tempo precioso desperdiçado em tarefas que poderiam ser automatizadas.</p>
+                </div>
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 reveal">
+                    <div class="text-6xl mb-4" role="img" aria-label="Documentos">📑</div>
+                    <h3 class="text-xl font-bold mb-4">Recebe a mesma pergunta 20x por semana?</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Respostas repetitivas que consomem energia e paciência desnecessariamente.</p>
+                </div>
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 reveal">
+                    <div class="text-6xl mb-4" role="img" aria-label="Maleta">💼</div>
+                    <h3 class="text-xl font-bold mb-4">Seu tempo virou atendimento e não estratégia?</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Focado em operacional quando deveria estar crescendo o escritório.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [3] A Solução (Automação) -->
+    <section class="py-20 px-4 bg-background dark:bg-gray-900">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-8">
+                    📲 Sua secretária digital, <span class="text-primary">24 horas por dia</span>
+                </h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="text-center p-6 reveal">
+                    <div class="text-5xl mb-4" role="img" aria-label="Robô">🤖</div>
+                    <h3 class="text-xl font-bold mb-4">Responde na hora, mesmo fora do expediente</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Atendimento 24/7 com respostas inteligentes e personalizadas.</p>
+                </div>
+                <div class="text-center p-6 reveal">
+                    <div class="text-5xl mb-4" role="img" aria-label="Pasta">📂</div>
+                    <h3 class="text-xl font-bold mb-4">Encaminha documentos e orientações automáticas</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Envio automático de contratos, formulários e materiais informativos.</p>
+                </div>
+                <div class="text-center p-6 reveal">
+                    <div class="text-5xl mb-4" role="img" aria-label="Cérebro">🧠</div>
+                    <h3 class="text-xl font-bold mb-4">Aprende com seus atendimentos e melhora</h3>
+                    <p class="text-gray-600 dark:text-gray-300">IA que evolui constantemente baseada no seu histórico de atendimentos.</p>
+                </div>
+                <div class="text-center p-6 reveal">
+                    <div class="text-5xl mb-4" role="img" aria-label="Sincronização">🔄</div>
+                    <h3 class="text-xl font-bold mb-4">Integra com CRM, agenda e e-mail</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Sincronização total com suas ferramentas de trabalho existentes.</p>
+                </div>
+                <div class="text-center p-6 reveal">
+                    <div class="text-5xl mb-4" role="img" aria-label="Documento">📝</div>
+                    <h3 class="text-xl font-bold mb-4">Cria protocolos, envia contratos, consulta processos</h3>
+                    <p class="text-gray-600 dark:text-gray-300">Automatização completa dos processos administrativos do escritório.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [4] Demonstração de Alto e Baixo Ticket -->
+    <section class="py-20 px-4 bg-gray-50 dark:bg-gray-800">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-16 reveal">
+                Funciona para <span class="text-primary">todos os tipos</span> de advocacia
+            </h2>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <!-- High Ticket -->
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg reveal">
+                    <div class="text-center mb-8">
+                        <div class="text-5xl mb-4" role="img" aria-label="Tribunal">🏛️</div>
+                        <h3 class="text-2xl font-bold text-primary">ADVOCACIA PREMIUM</h3>
+                        <p class="text-gray-600 dark:text-gray-300">(High Ticket)</p>
+                    </div>
+                    <ul class="space-y-4" role="list">
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Pré-atendimento personalizado com triagem automática</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Segmentação por área do direito</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Agendamento de reunião com aviso prévio</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Formulários jurídicos automatizados</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Follow-up pós-reunião com links úteis</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Low Ticket -->
+                <div class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg reveal">
+                    <div class="text-center mb-8">
+                        <div class="text-5xl mb-4" role="img" aria-label="Balança da justiça">⚖️</div>
+                        <h3 class="text-2xl font-bold text-primary">ADVOCACIA POPULAR</h3>
+                        <p class="text-gray-600 dark:text-gray-300">(Low Ticket)</p>
+                    </div>
+                    <ul class="space-y-4" role="list">
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Atendimento rápido para causas simples</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Resposta automática com condições e preço</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Gatilho de urgência ("restam 3 vagas essa semana")</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-primary mr-3" aria-hidden="true">✓</span>
+                            <span>Encaminhamento para boleto ou parcelamento</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- [5] Gamificação -- O Quebra-Cabeça Final -->
+    <section class="py-20 px-4 bg-background dark:bg-gray-900">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-8 reveal">
+                ✨ Em quanto tempo você <span class="text-primary">resolve isso?</span> 🧩
+            </h2>
+            
+            <div id="puzzle-container" class="mb-12 reveal">
+                <div class="puzzle-instructions text-primary font-semibold">
+                    🎯 DESAFIO: Clique nas peças para trocar de posição e organize os números de 1 a 9!
+                </div>
+                <div id="countdown" class="text-4xl font-bold text-primary mb-6" aria-live="polite">5</div>
+                <div class="relative w-80 h-80 mx-auto bg-gray-200 dark:bg-gray-600 rounded-2xl overflow-hidden shadow-lg border-2 border-primary/20">
+                    <div id="puzzle-grid" class="grid grid-cols-3 gap-2 h-full p-3" role="grid" aria-label="Quebra-cabeça interativo">
+                        <!-- Puzzle pieces will be generated by JavaScript -->
+                    </div>
+                </div>
+                <div id="puzzle-status" class="mt-4 text-lg font-semibold text-gray-600 dark:text-gray-300" aria-live="polite">
+                    Preparando o desafio...
+                </div>
+                <div id="puzzle-message" class="mt-8 text-2xl font-bold text-primary hidden" aria-live="polite">
+                    🧠 "É isso que a automação faz por você."<br>
+                    <span class="text-lg text-gray-600 dark:text-gray-300">Resolve em segundos o que você demoraria horas.</span>
+                </div>
+            </div>
+
+            <button onclick="scrollToForm()" class="gradient-gold text-white text-xl font-bold px-12 py-6 rounded-full shadow-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300" aria-label="Solicitar automação agora">
+                Quero Automatizar Agora
+            </button>
+        </div>
+    </section>
+
+    <!-- [6] Formulário ou Chamada para Diagnóstico -->
+    <section id="form-section" class="py-20 px-4 bg-gray-50 dark:bg-gray-800">
+        <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                    📋 Diagnóstico Express da <span class="text-primary">Sua Advocacia</span>
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-gray-300">
+                    Receba um plano prático com as automações ideais pro seu atendimento.
+                </p>
+            </div>
+
+            <form id="diagnostic-form" class="bg-white dark:bg-gray-700 p-8 rounded-2xl shadow-lg reveal" onsubmit="handleFormSubmit(event)" novalidate>
+                <div class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium mb-2">Nome *</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            required 
+                            class="w-full text-base p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-600 dark:text-white"
+                            aria-describedby="name-error"
+                        >
+                        <span id="name-error" class="text-red-500 text-sm hidden" role="alert"></span>
+                    </div>
+                    <div>
+                        <label for="whatsapp" class="block text-sm font-medium mb-2">WhatsApp *</label>
+                        <input 
+                            type="tel" 
+                            id="whatsapp" 
+                            name="whatsapp" 
+                            required 
+                            placeholder="(11) 99999-9999"
+                            class="w-full text-base p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-600 dark:text-white"
+                            aria-describedby="whatsapp-error"
+                        >
+                        <span id="whatsapp-error" class="text-red-500 text-sm hidden" role="alert"></span>
+                    </div>
+                    <div>
+                        <label for="legal-area" class="block text-sm font-medium mb-2">Área jurídica *</label>
+                        <select 
+                            id="legal-area" 
+                            name="legal-area" 
+                            required 
+                            class="w-full text-base p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-600 dark:text-white"
+                            aria-describedby="legal-area-error"
+                        >
+                            <option value="">Selecione sua área</option>
+                            <option value="civil">Direito Civil</option>
+                            <option value="criminal">Direito Criminal</option>
+                            <option value="trabalhista">Direito Trabalhista</option>
+                            <option value="empresarial">Direito Empresarial</option>
+                            <option value="familia">Direito de Família</option>
+                            <option value="previdenciario">Direito Previdenciário</option>
+                            <option value="tributario">Direito Tributário</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                        <span id="legal-area-error" class="text-red-500 text-sm hidden" role="alert"></span>
+                    </div>
+                    <div>
+                        <label for="difficulty" class="block text-sm font-medium mb-2">Maior dificuldade atual *</label>
+                        <textarea 
+                            id="difficulty" 
+                            name="difficulty" 
+                            required 
+                            rows="4" 
+                            class="w-full text-base p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-600 dark:text-white" 
+                            placeholder="Descreva sua principal dificuldade no atendimento..."
+                            aria-describedby="difficulty-error"
+                        ></textarea>
+                        <span id="difficulty-error" class="text-red-500 text-sm hidden" role="alert"></span>
+                    </div>
+                </div>
+                <button 
+                    type="submit" 
+                    id="submit-btn"
+                    class="w-full gradient-gold text-white text-xl font-bold px-8 py-4 rounded-lg shadow-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300 mt-8 disabled:opacity-50 disabled:cursor-not-allowed"
+                    aria-describedby="form-status"
+                >
+                    <span id="submit-text">Receber Meu Diagnóstico Gratuito</span>
+                </button>
+                <div id="form-status" class="mt-4 text-center" aria-live="polite"></div>
+            </form>
+        </div>
+    </section>
+
+    <!-- [7] Rodapé com autoridade e FAQ -->
+    <footer class="py-20 px-4 bg-background dark:bg-gray-900">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <h3 class="text-3xl font-bold text-primary mb-4">GRUPO MIDAS</h3>
+                <p class="text-xl text-gray-600 dark:text-gray-300">
+                    <strong>AUTOMAÇÃO</strong> que não vende promessa, entrega processo
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl reveal">
+                    <h4 class="font-bold text-lg mb-3">❓ A automação vai substituir meu atendimento pessoal?</h4>
+                    <p class="text-gray-600 dark:text-gray-300">Não! Ela filtra e organiza, liberando você para focar nos casos que realmente precisam da sua expertise.</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl reveal">
+                    <h4 class="font-bold text-lg mb-3">⚡ Quanto tempo leva para implementar?</h4>
+                    <p class="text-gray-600 dark:text-gray-300">Entre 7 a 14 dias úteis, com treinamento completo incluído e suporte contínuo.</p>
+                </div>
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl reveal">
+                    <h4 class="font-bold text-lg mb-3">💰 Qual o retorno sobre investimento?</h4>
+                    <p class="text-gray-600 dark:text-gray-300">Clientes relatam economia de 15-20 horas semanais e aumento de 40% na conversão de leads.</p>
+                </div>
+            </div>
+
+            <div class="text-center text-gray-500 dark:text-gray-400 border-t dark:border-gray-700 pt-8">
+                <p>&copy; 2024 Grupo Midas. Todos os direitos reservados.</p>
+                <p class="mt-2">
+                    <a href="#privacy" class="hover:text-primary transition-colors">Política de Privacidade</a> |
+                    <a href="#terms" class="hover:text-primary transition-colors ml-2">Termos de Uso</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botão fixo flutuante -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button 
+            onclick="openWhatsApp()" 
+            class="floating-btn gradient-gold text-white font-bold px-6 py-4 rounded-full shadow-gold hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+            aria-label="Entrar em contato via WhatsApp"
+        >
+            💬 Falar com Especialista
+        </button>
+    </div>
+
+    <!-- Success/Error Messages Modal -->
+    <div id="modal-container"></div>
+
+    <script>
+        // Puzzle game state
+        let puzzleState = {
+            pieces: [],
+            selectedPiece: null,
+            isGameActive: true,
+            timeLeft: 5,
+            countdownInterval: null,
+            userSolved: false
+        };
+
+        // Performance and Core Web Vitals optimization
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        // Scroll reveal animation
+        function revealOnScroll() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(reveal => {
+                if (!reveal.classList.contains('active')) {
+                    observer.observe(reveal);
+                }
+            });
+        }
+
+        // Interactive Puzzle Game Logic
+        function initializePuzzle() {
+            const puzzleGrid = document.getElementById('puzzle-grid');
+            const countdown = document.getElementById('countdown');
+            const status = document.getElementById('puzzle-status');
+            
+            if (!puzzleGrid) return;
+            
+            // Create scrambled puzzle pieces
+            const correctOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            let scrambled = [...correctOrder];
+            
+            // Scramble until it's different from the correct order
+            do {
+                scrambled = scrambled.sort(() => Math.random() - 0.5);
+            } while (scrambled.every((val, index) => val === correctOrder[index]));
+            
+            puzzleState.pieces = scrambled;
+            
+            // Clear grid and create pieces
+            puzzleGrid.innerHTML = '';
+            scrambled.forEach((piece, index) => {
+                const div = document.createElement('div');
+                div.className = 'puzzle-piece bg-primary rounded-lg flex items-center justify-center text-white font-bold text-2xl cursor-pointer transition-all duration-300';
+                div.textContent = piece;
+                div.dataset.piece = piece;
+                div.dataset.position = index;
+                div.setAttribute('role', 'gridcell');
+                div.setAttribute('tabindex', '0');
+                div.addEventListener('click', () => handlePieceClick(index));
+                div.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handlePieceClick(index);
+                    }
+                });
+                puzzleGrid.appendChild(div);
+            });
+
+            updateStatus('Clique em duas peças para trocar de posição!');
+
+            // Countdown logic
+            puzzleState.timeLeft = 5;
+            puzzleState.countdownInterval = setInterval(() => {
+                puzzleState.timeLeft--;
+                if (countdown) countdown.textContent = puzzleState.timeLeft;
+                
+                if (puzzleState.timeLeft <= 0) {
+                    clearInterval(puzzleState.countdownInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function handlePieceClick(position) {
+            if (!puzzleState.isGameActive) return;
+            
+            const pieces = document.querySelectorAll('.puzzle-piece');
+            const clickedPiece = pieces[position];
+            
+            if (puzzleState.selectedPiece === null) {
+                // Select first piece
+                puzzleState.selectedPiece = position;
+                clickedPiece.classList.add('selected');
+                updateStatus('👆 Agora clique na peça que você quer trocar!', 'text-blue-500');
+            } else if (puzzleState.selectedPiece === position) {
+                // Deselect same piece
+                puzzleState.selectedPiece = null;
+                clickedPiece.classList.remove('selected');
+                updateStatus('Clique em duas peças para trocar de posição!');
+            } else {
+                // Swap pieces
+                const firstPiece = pieces[puzzleState.selectedPiece];
+                const secondPiece = pieces[position];
+                
+                // Visual swap animation
+                firstPiece.classList.add('swapping');
+                secondPiece.classList.add('swapping');
+                
+                setTimeout(() => {
+                    // Swap in data
+                    const temp = puzzleState.pieces[puzzleState.selectedPiece];
+                    puzzleState.pieces[puzzleState.selectedPiece] = puzzleState.pieces[position];
+                    puzzleState.pieces[position] = temp;
+                    
+                    // Update visual
+                    firstPiece.textContent = puzzleState.pieces[puzzleState.selectedPiece];
+                    secondPiece.textContent = puzzleState.pieces[position];
+                    firstPiece.dataset.piece = puzzleState.pieces[puzzleState.selectedPiece];
+                    secondPiece.dataset.piece = puzzleState.pieces[position];
+                    
+                    // Remove animations and selection
+                    firstPiece.classList.remove('selected', 'swapping');
+                    secondPiece.classList.remove('swapping');
+                    puzzleState.selectedPiece = null;
+                    
+                    // Check if solved
+                    if (checkPuzzleSolved()) {
+                        puzzleWon();
+                    } else {
+                        updateStatus('🔄 Continue tentando! Você está no caminho certo!', 'text-blue-500');
+                    }
+                }, 200);
+            }
+        }
+
+        function checkPuzzleSolved() {
+            const correctOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            return puzzleState.pieces.every((piece, index) => piece === correctOrder[index]);
+        }
+
+        function puzzleWon() {
+            puzzleState.isGameActive = false;
+            puzzleState.userSolved = true;
+            clearInterval(puzzleState.countdownInterval);
+            
+            const pieces = document.querySelectorAll('.puzzle-piece');
+            pieces.forEach((piece, index) => {
+                setTimeout(() => {
+                    piece.classList.add('correct');
+                }, index * 100);
+            });
+            
+            const solveTime = 5 - puzzleState.timeLeft;
+            updateStatus(`🎉 INCRÍVEL! Você resolveu em ${solveTime} segundo${solveTime !== 1 ? 's' : ''}!`, 'text-green-500 text-xl');
+            
+            setTimeout(() => {
+                showPuzzleMessage('🧠 "Imagine o que você faria com essa agilidade mental nos seus processos jurídicos!"');
+            }, 1500);
+        }
+
+        function endGame() {
+            if (puzzleState.userSolved) return;
+            
+            puzzleState.isGameActive = false;
+            document.getElementById('countdown').style.display = 'none';
+            updateStatus('⏰ Tempo esgotado! Agora veja como a automação resolve:', 'text-orange-500');
+            
+            setTimeout(() => {
+                solvePuzzleAutomatically();
+            }, 1000);
+        }
+
+        function solvePuzzleAutomatically() {
+            const pieces = document.querySelectorAll('.puzzle-piece');
+            const correctOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            
+            pieces.forEach((piece, index) => {
+                setTimeout(() => {
+                    piece.textContent = correctOrder[index];
+                    piece.classList.add('correct');
+                    piece.dataset.piece = correctOrder[index];
+                    
+                    if (index === pieces.length - 1) {
+                        setTimeout(() => {
+                            showPuzzleMessage('🧠 "É isso que a automação faz por você."');
+                        }, 500);
+                    }
+                }, index * 200);
+            });
+            
+            puzzleState.pieces = correctOrder;
+        }
+
+        function updateStatus(message, className = 'text-gray-600 dark:text-gray-300') {
+            const status = document.getElementById('puzzle-status');
+            if (status) {
+                status.textContent = message;
+                status.className = `mt-4 text-lg font-semibold ${className}`;
+            }
+        }
+
+        function showPuzzleMessage(message) {
+            const messageElement = document.getElementById('puzzle-message');
+            if (messageElement) {
+                messageElement.innerHTML = message + '<br><span class="text-lg text-gray-600 dark:text-gray-300">Resolve em segundos o que você demoraria horas.</span>';
+                messageElement.classList.remove('hidden');
+            }
+        }
+
+        // Form validation and submission
+        function validateField(field) {
+            const value = field.value.trim();
+            const errorElement = document.getElementById(field.id + '-error');
+            let isValid = true;
+            let errorMessage = '';
+
+            // Remove previous error state
+            field.classList.remove('border-red-500');
+            if (errorElement) errorElement.classList.add('hidden');
+
+            switch (field.type) {
+                case 'text':
+                    if (!value) {
+                        errorMessage = 'Este campo é obrigatório.';
+                        isValid = false;
+                    } else if (value.length < 2) {
+                        errorMessage = 'Nome deve ter pelo menos 2 caracteres.';
+                        isValid = false;
+                    }
+                    break;
+                case 'tel':
+                    const phoneRegex = /^[\(\)\d\s\-\+]+$/;
+                    if (!value) {
+                        errorMessage = 'WhatsApp é obrigatório.';
+                        isValid = false;
+                    } else if (!phoneRegex.test(value) || value.length < 10) {
+                        errorMessage = 'Por favor, insira um número válido.';
+                        isValid = false;
+                    }
+                    break;
+                case 'select-one':
+                    if (!value) {
+                        errorMessage = 'Por favor, selecione uma área jurídica.';
+                        isValid = false;
+                    }
+                    break;
+                default:
+                    if (field.tagName.toLowerCase() === 'textarea' && !value) {
+                        errorMessage = 'Por favor, descreva sua dificuldade.';
+                        isValid = false;
+                    }
+            }
+
+            if (!isValid) {
+                field.classList.add('border-red-500');
+                if (errorElement) {
+                    errorElement.textContent = errorMessage;
+                    errorElement.classList.remove('hidden');
+                }
+            }
+
+            return isValid;
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-text');
+            const formStatus = document.getElementById('form-status');
+            
+            // Validate all fields
+            const fields = form.querySelectorAll('input[required], select[required], textarea[required]');
+            let isFormValid = true;
+            
+            fields.forEach(field => {
+                if (!validateField(field)) {
+                    isFormValid = false;
+                }
+            });
+
+            if (!isFormValid) {
+                formStatus.innerHTML = '<span class="text-red-500">Por favor, corrija os erros acima.</span>';
+                return;
+            }
+
+            // Show loading state
+            form.classList.add('form-loading');
+            submitBtn.disabled = true;
+            submitText.innerHTML = '<div class="loading-spinner"></div>Enviando...';
+            
+            // Simulate form submission (replace with real endpoint)
+            setTimeout(() => {
+                showSuccessModal();
+                form.reset();
+                form.classList.remove('form-loading');
+                submitBtn.disabled = false;
+                submitText.textContent = 'Receber Meu Diagnóstico Gratuito';
+                formStatus.innerHTML = '';
+            }, 2000);
+        }
+
+        // Add real-time validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('diagnostic-form');
+            if (form) {
+                const fields = form.querySelectorAll('input, select, textarea');
+                fields.forEach(field => {
+                    field.addEventListener('blur', () => validateField(field));
+                    field.addEventListener('input', () => {
+                        if (field.classList.contains('border-red-500')) {
+                            validateField(field);
+                        }
+                    });
+                });
+            }
+        });
+
+        function showSuccessModal() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg max-w-md w-full mx-4 text-center">
+                    <div class="text-6xl mb-4">✅</div>
+                    <h3 class="text-2xl font-bold text-primary mb-4">Diagnóstico Solicitado!</h3>
+                    <p class="text-gray-600 dark:text-gray-300 mb-6">Em breve nossa equipe entrará em contato para agendar seu diagnóstico personalizado.</p>
+                    <div class="space-y-3">
+                        <button onclick="this.closest('.fixed').remove()" class="w-full gradient-gold text-white font-bold px-6 py-3 rounded-lg hover:shadow-xl transition-all duration-300">
+                            Perfeito!
+                        </button>
+                        <button onclick="openWhatsApp(); this.closest('.fixed').remove()" class="w-full bg-green-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-green-600 transition-all duration-300">
+                            💬 Falar Agora no WhatsApp
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-container').appendChild(modal);
+        }
+
+        // WhatsApp integration
+        function openWhatsApp() {
+            const message = encodeURIComponent('Olá! Vim da landing page e gostaria de saber mais sobre a automação de WhatsApp para advocacia.');
+            const whatsappNumber = '5514996721532'; // Grupo Midas - Automação
+            const url = `https://wa.me/${whatsappNumber}?text=${message}`;
+            window.open(url, '_blank');
+        }
+
+        // Smooth scroll to form
+        function scrollToForm() {
+            const formSection = document.getElementById('form-section');
+            if (formSection) {
+                formSection.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        // Remove loading screen when page is fully loaded
+        window.addEventListener('load', () => {
+            const loadingScreen = document.getElementById('loading-screen');
+            if (loadingScreen) {
+                setTimeout(() => {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.remove();
+                    }, 300);
+                }, 500);
+            }
+            
+            revealOnScroll();
+            initializePuzzle();
+        });
+    </script>
+</body>
+</html>
